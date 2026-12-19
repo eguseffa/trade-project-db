@@ -28,6 +28,12 @@ app.get("/", (req, res) => {
 
 require("./app/routes/product-group.routes.js")(app);
 require("./app/routes/brand.routes.js")(app);
+require("./app/routes/product-model.routes.js")(app);
+require("./app/routes/product-sku.routes.js")(app);
+require("./app/routes/client.routes.js")(app);
+require("./app/routes/employee.routes.js")(app);
+require("./app/routes/sale.routes.js")(app);
+require("./app/routes/sale-item.routes.js")(app);
 
 const PORT = process.env.NODE_DOCKER_PORT || 8080;
 app.listen(PORT, () => {

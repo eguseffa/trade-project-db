@@ -4,6 +4,7 @@ module.exports = (app) => {
 
   router.post("/", productSKUs.create);
   router.get("/", productSKUs.findAll);
+  router.get("/by-model/:idModel", productSKUs.findByModel);
   router.get("/:id", productSKUs.findOne);
   router.put("/:id", productSKUs.update);
   router.delete("/:id", productSKUs.delete);

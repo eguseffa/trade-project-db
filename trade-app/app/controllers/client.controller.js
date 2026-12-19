@@ -1,3 +1,4 @@
+const { QueryTypes } = require("sequelize");
 const db = require("../models");
 const Client = db.clients;
 
@@ -55,4 +56,29 @@ exports.deleteAll = (req, res) => {
   Client.destroy({ where: {}, truncate: false })
     .then((nums) => res.send({ message: `${nums} Clients were deleted successfully.` }))
     .catch((err) => res.status(500).send({ message: err.message || "Error removing all Clients." }));
+};
+
+exports.findByMinDiscount = (req, res) => {
+  const pct = Number(req.params.pct);
+  if (Number.isNaN(pct)) {
+    return res.status(400).send({ message: "Invalid pct parameter." });
+  }
+
+  db.sequelize
+    .query(
+      `SELECT *
+       FROM client
+       WHERE discount_pct >= :pct
+       ORDER BY id_client`,
+      {
+        model: Client,
+        mapToModel: true,
+        replacements: { pct },
+        type: QueryTypes.SELECT,
+      }
+    )
+    .then((rows) => res.send(rows))
+    .catch((err) =>
+      res.status(500).send({ message: err.message || "Error getting Clients by discount." })
+    );
 };

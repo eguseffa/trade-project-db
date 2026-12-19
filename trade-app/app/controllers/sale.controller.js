@@ -1,3 +1,4 @@
+const { QueryTypes } = require("sequelize");
 const db = require("../models");
 const Sale = db.sales;
 
@@ -70,4 +71,29 @@ exports.deleteAll = (req, res) => {
   Sale.destroy({ where: {}, truncate: false })
     .then((nums) => res.send({ message: `${nums} Sales were deleted successfully.` }))
     .catch((err) => res.status(500).send({ message: err.message || "Error removing all Sales." }));
+};
+
+exports.findByEmployee = (req, res) => {
+  const idEmployee = Number(req.params.idEmployee);
+  if (Number.isNaN(idEmployee)) {
+    return res.status(400).send({ message: "Invalid idEmployee parameter." });
+  }
+
+  db.sequelize
+    .query(
+      `SELECT *
+       FROM sale
+       WHERE id_employee = :idEmployee
+       ORDER BY id_sale`,
+      {
+        model: Sale,
+        mapToModel: true,
+        replacements: { idEmployee },
+        type: QueryTypes.SELECT,
+      }
+    )
+    .then((rows) => res.send(rows))
+    .catch((err) =>
+      res.status(500).send({ message: err.message || "Error getting Sales by employee." })
+    );
 };

@@ -1,4 +1,6 @@
 const db = require("../models");
+const { QueryTypes } = require("sequelize");
+const ProductGroup = db.productGroups;
 const ProductModel = db.productModels;
 const Op = db.Sequelize.Op;
 
@@ -89,4 +91,90 @@ exports.deleteAll = (req, res) => {
   ProductModel.destroy({ where: {}, truncate: false })
     .then((nums) => res.send({ message: `${nums} ProductModels were deleted successfully.` }))
     .catch((err) => res.status(500).send({ message: err.message || "Error removing all ProductModels." }));
+};
+
+// Базовый 1: название товарной группы по id модели
+exports.getProductGroupName = (req, res) => {
+  const id = Number(req.params.id);
+  if (Number.isNaN(id)) {
+    return res.status(400).send({ message: "Invalid id parameter." });
+  }
+
+  db.sequelize
+    .query(
+      `SELECT pg.group_name AS name
+       FROM productgroup pg
+       LEFT JOIN productmodel pm ON pg.id_group = pm.id_group
+       WHERE pm.id_model = :id`,
+      {
+        replacements: { id },
+        type: QueryTypes.SELECT,
+      }
+    )
+    .then((result) => {
+      if (!result.length) {
+        return res.status(404).send({ message: `ProductGroup for model id=${id} not found.` });
+      }
+      res.send({ name: result[0].name || "NO_NAME_ERROR" });
+    })
+    .catch((err) =>
+      res.status(500).send({ message: err.message || "Error getting product group name." })
+    );
+};
+
+// Базовый 2: полная запись товарной группы с маппингом на ProductGroup
+exports.getProductGroup = (req, res) => {
+  const id = Number(req.params.id);
+  if (Number.isNaN(id)) {
+    return res.status(400).send({ message: "Invalid id parameter." });
+  }
+
+  db.sequelize
+    .query(
+      `SELECT pg.*
+       FROM productgroup pg
+       LEFT JOIN productmodel pm ON pg.id_group = pm.id_group
+       WHERE pm.id_model = :id`,
+      {
+        model: ProductGroup,
+        mapToModel: true,
+        replacements: { id },
+        type: QueryTypes.SELECT,
+      }
+    )
+    .then((result) => {
+      if (!result.length) {
+        return res.status(404).send({ message: `ProductGroup for model id=${id} not found.` });
+      }
+      res.send(result[0]);
+    })
+    .catch((err) =>
+      res.status(500).send({ message: err.message || "Error getting product group." })
+    );
+};
+
+// Кастомный 3 (п. 7.1): модели по id бренда с маппингом на ProductModel
+exports.findByBrand = (req, res) => {
+  const idBrand = Number(req.params.idBrand);
+  if (Number.isNaN(idBrand)) {
+    return res.status(400).send({ message: "Invalid idBrand parameter." });
+  }
+
+  db.sequelize
+    .query(
+      `SELECT *
+       FROM productmodel
+       WHERE id_brand = :idBrand
+       ORDER BY id_model`,
+      {
+        model: ProductModel,
+        mapToModel: true,
+        replacements: { idBrand },
+        type: QueryTypes.SELECT,
+      }
+    )
+    .then((rows) => res.send(rows))
+    .catch((err) =>
+      res.status(500).send({ message: err.message || "Error getting product models by brand." })
+    );
 };

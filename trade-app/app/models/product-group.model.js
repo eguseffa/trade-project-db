@@ -5,20 +5,20 @@ module.exports = (sequelize, DataTypes) => {
       IdGroup: {
         type: DataTypes.INTEGER,
         primaryKey: true,
-        allowNull: false
+        allowNull: false,
       },
       GroupName: {
         type: DataTypes.STRING(100),
-        allowNull: false
+        allowNull: false,
       },
       IdBaseGroup: {
         type: DataTypes.INTEGER,
-        allowNull: true
+        allowNull: true,
       },
       Description: {
         type: DataTypes.STRING(1000),
-        allowNull: true
-      }
+        allowNull: true,
+      },
     },
     {
       tableName: "productgroup",
@@ -26,9 +26,9 @@ module.exports = (sequelize, DataTypes) => {
       indexes: [
         {
           unique: true,
-          fields: ["IdBaseGroup", "GroupName"]
-        }
-      ]
+          fields: ["id_base_group", "group_name"],
+        },
+      ],
     }
   );
 

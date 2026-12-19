@@ -1,3 +1,4 @@
+const { QueryTypes } = require("sequelize");
 const db = require("../models");
 const ProductSKU = db.productSKUs;
 
@@ -55,4 +56,29 @@ exports.deleteAll = (req, res) => {
   ProductSKU.destroy({ where: {}, truncate: false })
     .then((nums) => res.send({ message: `${nums} ProductSKUs were deleted successfully.` }))
     .catch((err) => res.status(500).send({ message: err.message || "Error removing all ProductSKUs." }));
+};
+
+exports.findByModel = (req, res) => {
+  const idModel = Number(req.params.idModel);
+  if (Number.isNaN(idModel)) {
+    return res.status(400).send({ message: "Invalid idModel parameter." });
+  }
+
+  db.sequelize
+    .query(
+      `SELECT *
+      FROM productsku
+      WHERE id_model = :idModel
+      ORDER BY id_s_k_u`,
+      {
+        model: ProductSKU,
+        mapToModel: true,
+        replacements: { idModel },
+        type: QueryTypes.SELECT,
+      }
+    )
+    .then((rows) => res.send(rows))
+    .catch((err) =>
+      res.status(500).send({ message: err.message || "Error getting ProductSKUs by model." })
+    );
 };

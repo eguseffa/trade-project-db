@@ -1,5 +1,4 @@
 require("dotenv").config();
-require("./app/routes/product-group.routes.js")(app);
 const express = require("express");
 const cors = require("cors");
 
@@ -27,8 +26,10 @@ app.get("/", (req, res) => {
   res.json({ message: "Welcome to trade-app application." });
 });
 
+require("./app/routes/product-group.routes.js")(app);
+require("./app/routes/brand.routes.js")(app);
+
 const PORT = process.env.NODE_DOCKER_PORT || 8080;
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}.`);
 });
-
